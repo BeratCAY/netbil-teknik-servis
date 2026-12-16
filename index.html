@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilgisayar Teknik Servis Kayıt ve Takip Sistemi</title>
+  <script src="JsBarcode.code128.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-hover: #0a3861;
+      --accent: #0284c7;
+      --success: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    header.topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header.topbar h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    header.topbar .sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    main.container {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      main.container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 18px 0 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-left: 4px solid var(--primary);
+      border-radius: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(2, 132, 199, 0.25);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .device-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .device-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .device-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    table.parts-table, table.records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.parts-table th, table.parts-table td,
+    table.records-table th, table.records-table td {
+      border: 1px solid #e2e8f0;
+      padding: 7px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.parts-table th, table.records-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .totals-box {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    .totals-box strong { color: var(--primary); }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 0.8fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .filters-bar { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 680px;
+    }
+
+    .kvkk-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .banner-info {
+      font-size: 0.8rem;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    #printSheet { display: none; }
+
+    @media print {
+      header.topbar, main.container { display: none !important; }
+      html, body { background: #fff !important; margin: 0; padding: 0; }
+      #printSheet { display: block !important; color: #000; }
+
+      body.mode-a4 #printSheet {
+        width: 100%;
+        padding: 10mm;
+        font-size: 11px;
+      }
+
+      body.mode-80mm #printSheet {
+        width: 76mm;
+        margin: 0 auto;
+        padding: 2mm;
+        font-size: 10px;
+      }
+
+      body.mode-80mm .a4-only { display: none !important; }
+      body.mode-a4 .thermal-only { display: none !important; }
+    }
+
+    @page { margin: 6mm; }
+
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .print-box {
+      border: 1px solid #333;
+      padding: 6px 8px;
+    }
+
+    .print-box h4 {
+      margin: 0 0 4px;
+      font-size: 11px;
+      border-bottom: 1px solid #999;
+      padding-bottom: 2px;
+    }
+
+    .sig-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    .sig-box {
+      border-top: 1px solid #000;
+      padding-top: 4px;
+      text-align: center;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body class="mode-a4">
+  <header class="topbar">
+    <div>
+      <h1>Bilgisayar Teknik Servis Kayıt Portalı</h1>
+      <div class="sub">Laptop, Kasa, Yazıcı ve Monitör Kabul, Aksesuar, Parça Değişimi ve Sorumlu Takibi</div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-light" id="exportCsvBtn">Excel İçin CSV İndir</button>
+      <button type="button" class="btn btn-light" id="exportJsonBtn">JSON Yedek Al</button>
+      <button type="button" class="btn btn-light" id="importJsonBtn">JSON Yükle</button>
+      <input type="file" id="importJsonFile" accept=".json" style="display:none" />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>
+        <span id="formBaslik">Yeni Servis Kabul ve Onarım Kaydı</span>
+        <span class="badge badge-info" id="slaBilgiEtiketi">Azami Süre: 20 İş Günü</span>
+      </h2>
+
+      <div class="banner-info" id="depolamaBilgisi">
+        Mod: Tek Cihaz (Tarayıcı Belleği). Sunucuda ortak veritabanı için kod içindeki USE_SERVER_API ayarını true yapabilirsiniz.
+      </div>
+
+      <form id="servisForm" autocomplete="off">
+        <input type="hidden" id="editingId" value="" />
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="fisNo">Servis Fiş No</label>
+            <input type="text" id="fisNo" required readonly />
+          </div>
+          <div class="field">
+            <label for="kayitTarihi">Teslim / Bildirim Tarihi</label>
+            <input type="date" id="kayitTarihi" required />
+          </div>
+          <div class="field">
+            <label for="durum">İşlem Durumu</label>
+            <select id="durum">
+              <option value="Kabul Edildi">Kabul Edildi</option>
+              <option value="Arıza Tespiti">Arıza Tespiti</option>
+              <option value="Onay Bekleniyor">Müşteri Onayı Bekleniyor</option>
+              <option value="Parça Bekleniyor">Parça Bekleniyor</option>
+              <option value="Tamir / Test">Tamir / Test Aşamasında</option>
+              <option value="Teslime Hazır">Teslime Hazır</option>
+              <option value="Teslim Edildi">Teslim Edildi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label for="servisTipi">Servis Statüsü</label>
+            <select id="servisTipi">
+              <option value="Özel Servis">Özel Servis (Bağımsız)</option>
+              <option value="Yetkili Servis">Yetkili Servis İstasyonu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="garantiDurumu">Garanti Kapsamı</label>
+            <select id="garantiDurumu">
+              <option value="Garanti Dışı (Ücretli)">Garanti Dışı (Ücretli)</option>
+              <option value="Garanti İçi">Garanti İçi</option>
+              <option value="Servis İşçilik Garantili">Servis İşçilik Garantili (Tekrar İşlem)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">1. Cihaz Türü ve Teknik Özellikler</div>
+        <div class="device-tabs" role="group" aria-label="Cihaz Türü Seçimi">
+          <button type="button" class="device-btn active" data-device="Laptop">Laptop</button>
+          <button type="button" class="device-btn" data-device="Kasa">Kasa</button>
+          <button type="button" class="device-btn" data-device="Yazıcı">Yazıcı</button>
+          <button type="button" class="device-btn" data-device="Monitör">Monitör</button>
+        </div>
+        <input type="hidden" id="cihazTuru" value="Laptop" />
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="marka">Marka *</label>
+            <input type="text" id="marka" placeholder="Örn: Lenovo, HP, Asus, Epson" required />
+          </div>
+          <div class="field">
+            <label for="model">Model *</label>
+            <input type="text" id="model" placeholder="Örn: ThinkPad E15 / L3250" required />
+          </div>
+          <div class="field">
+            <label for="seriNo">Seri Numarası *</label>
+            <input type="text" id="seriNo" placeholder="Cihaz altındaki S/N" required />
+          </div>
+        </div>
+
+        <div id="cihazOzelAlani" class="grid-2" style="margin-top:10px;"></div>
+
+        <div class="section-title">2. Teslim Alınan Aksesuarlar ve Fiziksel Durum</div>
+        <div id="aksesuarAlani" class="check-grid"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="digerAksesuar">Diğer Aksesuar / Ek Parça</label>
+            <input type="text" id="digerAksesuar" placeholder="Örn: Harici SSD kutusu, yedek kartuş vb." />
+          </div>
+          <div class="field">
+            <label for="fizikselDurum">Fiziksel Kozmetik Kontrol Notu</label>
+            <input type="text" id="fizikselDurum" placeholder="Örn: Üst kapakta kılcal çizik, alt vida eksik" />
+          </div>
+        </div>
+
+        <div class="section-title">3. Sorumlu Kişi ve Müşteri Bilgileri</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="teslimEdenAd">Müşteri / Teslim Eden Ad Soyad *</label>
+            <input type="text" id="teslimEdenAd" required />
+          </div>
+          <div class="field">
+            <label for="teslimEdenTel">Telefon *</label>
+            <input type="tel" id="teslimEdenTel" placeholder="05XX XXX XX XX" required />
+          </div>
+          <div class="field">
+            <label for="teslimEdenEposta">E-posta (Dijital Fiş İçin)</label>
+            <input type="email" id="teslimEdenEposta" placeholder="ornek@alanadi.com" />
+          </div>
+          <div class="field">
+            <label for="teslimEdenAdres">Adres / Firma Unvanı</label>
+            <input type="text" id="teslimEdenAdres" placeholder="Teslim adresi veya kurum adı" />
+          </div>
+          <div class="field">
+            <label for="teslimAlan">Cihazı Teslim Alan Personel *</label>
+            <input type="text" id="teslimAlan" placeholder="Kabul yapan kişi ad soyad" required />
+          </div>
+          <div class="field">
+            <label for="sorumluTeknisyen">Tamirden Sorumlu Kişi (Teknisyen) *</label>
+            <input type="text" id="sorumluTeknisyen" placeholder="İşlemi yapacak sorumlu teknisyen" required />
+          </div>
+        </div>
+
+        <div class="section-title">4. Şikâyet, Tamir ve Parça Değişimi</div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="sikayetTalep">Müşteri Şikâyeti ve Talebi *</label>
+            <textarea id="sikayetTalep" placeholder="Örn: Açılmıyor, ekran menteşesi kırık, kağıt sıkıştırıyor..." required></textarea>
+          </div>
+          <div class="field">
+            <label for="yapilanIslemNotu">Teknik Servis Teşhis ve Yapılan İşlem Özeti</label>
+            <textarea id="yapilanIslemNotu" placeholder="Teknisyen tespitleri, test sonuçları ve açıklamalar..."></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:0.86rem;">Tamir İşçilik ve Parça Değişimi Kalemleri</strong>
+          <button type="button" class="btn btn-secondary btn-sm" id="parcaEkleBtn">+ Parça / İşlem Satırı Ekle</button>
+        </div>
+
+        <div class="table-wrap" style="max-height:none;">
+          <table class="parts-table">
+            <thead>
+              <tr>
+                <th>Parça / İşlem Adı</th>
+                <th>Türü / Orijinallik</th>
+                <th>Parça Kodu</th>
+                <th style="width:65px;">Garanti (Ay)</th>
+                <th style="width:55px;">Adet</th>
+                <th style="width:85px;">Birim (TL)</th>
+                <th style="width:45px;">Sil</th>
+              </tr>
+            </thead>
+            <tbody id="parcaListesiBody"></tbody>
+          </table>
+        </div>
+
+        <div class="totals-box">
+          <span>Parça Toplamı: <strong id="parcaToplamSpan">0,00 TL</strong></span>
+          <span>İşçilik Toplamı: <strong id="iscilikToplamSpan">0,00 TL</strong></span>
+          <span>Genel Toplam: <strong id="genelToplamSpan">0,00 TL</strong></span>
+        </div>
+
+        <div class="kvkk-box">
+          <label class="check-item" style="background:transparent; border:none; padding:2px 0;">
+            <input type="checkbox" id="kvkkOnay" required />
+            <span>KVKK Madde 10 Aydınlatma Metni kapsamında müşterinin bilgilendirildiği, veri yedekleme sorumluluğunun hatırlatıldığı ve açık müşteri/BIOS şifresinin kaydedilmediği onaylanmıştır. *</span>
+          </label>
+          <label class="check-item" style="background:transparent; border:none; padding:2px 0; margin-top:4px;">
+            <input type="checkbox" id="dijitalFisOnay" />
+            <span>Müşteri, servis teslim/onarım fişinin e-posta veya SMS (kalıcı veri saklayıcısı) ile iletilmesine onay vermiştir (kâğıt isterse ayrıca basılır).</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="kaydetBtn">Kaydı Kaydet</button>
+          <button type="button" class="btn btn-secondary" id="temizleBtn">Yeni Form / Temizle</button>
+          <button type="button" class="btn btn-success" id="yazdirA4Btn">A4 Servis Fişi Yazdır</button>
+          <button type="button" class="btn btn-warn" id="yazdir80Btn">80 mm Termal Fiş Yazdır</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Kayıtlı Servis İşlemleri</span>
+        <span class="badge badge-info" id="toplamKayitSayisi">0 Kayıt</span>
+      </h2>
+
+      <div class="filters-bar">
+        <input type="text" id="kayitAra" placeholder="Fiş no, müşteri, marka, seri no veya sorumlu kişi ara..." />
+        <select id="filtreCihaz">
+          <option value="">Tüm Cihazlar</option>
+          <option value="Laptop">Laptop</option>
+          <option value="Kasa">Kasa</option>
+          <option value="Yazıcı">Yazıcı</option>
+          <option value="Monitör">Monitör</option>
+        </select>
+        <select id="filtreDurum">
+          <option value="">Tüm Durumlar</option>
+          <option value="Kabul Edildi">Kabul Edildi</option>
+          <option value="Arıza Tespiti">Arıza Tespiti</option>
+          <option value="Onay Bekleniyor">Müşteri Onayı Bekleniyor</option>
+          <option value="Parça Bekleniyor">Parça Bekleniyor</option>
+          <option value="Tamir / Test">Tamir / Test Aşamasında</option>
+          <option value="Teslime Hazır">Teslime Hazır</option>
+          <option value="Teslim Edildi">Teslim Edildi</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>Fiş No / Tarih</th>
+              <th>Cihaz ve Marka</th>
+              <th>Müşteri / Sorumlu</th>
+              <th>Durum ve Termin</th>
+              <th>Tutar</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="kayitTabloBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <section id="printSheet" aria-hidden="true"></section>
+
+  <script>
+    (function () {
+      // Sunucuda PHP + MariaDB API kullanmak için true yapıp api.php adresini veriniz.
+      const USE_SERVER_API = false;
+      const API_URL = "api.php";
+      const STORAGE_KEY = "teknik_servis_kayitlari_v1";
+
+      const DEVICE_CONFIG = {
+        "Laptop": {
+          fields: [
+            { id: "ozel_donanim", label: "CPU / RAM / Disk Özeti", placeholder: "Örn: i5-1235U / 16 GB / 512 GB NVMe" },
+            { id: "ozel_batarya", label: "Batarya ve Menteşe Durumu", placeholder: "Örn: Batarya şiş, sağ menteşe gevşek" }
+          ],
+          accessories: [
+            "Orijinal Adaptör / Şarj",
+            "Güç Kablosu",
+            "Taşıma Çantası",
+            "Harici Mouse / Dongle",
+            "Soğutucu / Dock",
+            "Orijinal Kutu"
+          ]
+        },
+        "Kasa": {
+          fields: [
+            { id: "ozel_donanim", label: "Anakart / CPU / GPU / PSU", placeholder: "Örn: B550 / R5 5600 / RTX 3060 / 650W" },
+            { id: "ozel_batarya", label: "Kasa İçi Fiziksel Durum", placeholder: "Örn: Temperli cam sağlam, yoğun toz mevcut" }
+          ],
+          accessories: [
+            "Güç Kablosu",
+            "HDMI / DP Kablosu",
+            "Wi-Fi Anteni",
+            "Harici Disk / USB",
+            "Vida / Disk Kızağı",
+            "Orijinal Kutu"
+          ]
+        },
+        "Yazıcı": {
+          fields: [
+            { id: "ozel_donanim", label: "Baskı Teknolojisi ve Sayaç", placeholder: "Örn: Tanklı Mürekkep / Sayaç: 14.250" },
+            { id: "ozel_batarya", label: "Toner / Kartuş ve Tank Durumu", placeholder: "Örn: Siyah toner %30, taşıma kilidi açık" }
+          ],
+          accessories: [
+            "Güç Kablosu / Adaptör",
+            "USB Yazıcı Kablosu",
+            "Ethernet Kablosu",
+            "Kağıt Çıkış Tepsisi",
+            "Üzerindeki Toner / Kartuş",
+            "Yedek Mürekkep Şişesi"
+          ]
+        },
+        "Monitör": {
+          fields: [
+            { id: "ozel_donanim", label: "Ekran Boyutu ve Panel Tipi", placeholder: "Örn: 27 inç IPS 144Hz" },
+            { id: "ozel_batarya", label: "Panel ve Çerçeve Ön Kontrolü", placeholder: "Örn: Çizik yok, alt çerçeve sağlam" }
+          ],
+          accessories: [
+            "Harici Adaptör",
+            "Güç Kablosu",
+            "HDMI / DisplayPort / VGA",
+            "Monitör Ayağı / Stand",
+            "VESA Montaj Vidaları",
+            "Orijinal Kutu"
+          ]
+        }
+      };
+
+      // Sabit Türkiye resmi tatilleri (Ay-Gün). Dini bayramlar her yıl takvime göre eklenmelidir.
+      const SABIT_TATILLER = ["01-01", "04-23", "05-01", "05-19", "07-15", "08-30", "10-29"];
+
+      let kayitCache = [];
+
+      const form = document.getElementById("servisForm");
+      const editingIdInput = document.getElementById("editingId");
+      const fisNoInput = document.getElementById("fisNo");
+      const kayitTarihiInput = document.getElementById("kayitTarihi");
+      const cihazTuruInput = document.getElementById("cihazTuru");
+      const cihazOzelAlani = document.getElementById("cihazOzelAlani");
+      const aksesuarAlani = document.getElementById("aksesuarAlani");
+      const parcaListesiBody = document.getElementById("parcaListesiBody");
+      const kayitTabloBody = document.getElementById("kayitTabloBody");
+
+      if (USE_SERVER_API) {
+        document.getElementById("depolamaBilgisi").textContent =
+          "Mod: Çoklu Kullanıcı Sunucu Veritabanı (PHP + MariaDB/MySQL API aktif).";
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function bugunISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function yeniFisNoUret(kayitlar) {
+        const yil = new Date().getFullYear();
+        const sira = kayitlar.length + 1;
+        const rast = Math.floor(100 + Math.random() * 900);
+        return `SRV-${yil}-${String(sira).padStart(4, "0")}-${rast}`;
+      }
+
+      function formatPara(sayi) {
+        const num = Number(sayi) || 0;
+        return num.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+      }
+
+      function hesaplaAzamiTermin(baslangicISO, isGunuLimiti = 20) {
+        if (!baslangicISO) return { tarihISO: "", kalanIsGunu: isGunuLimiti };
+        const [y, m, d] = baslangicISO.split("-").map(Number);
+        let cur = new Date(y, m - 1, d);
+        let sayilan = 0;
+        while (sayilan < isGunuLimiti) {
+          cur.setDate(cur.getDate() + 1);
+          const gun = cur.getDay();
+          const mmdd = String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
+          if (gun !== 0 && !SABIT_TATILLER.includes(mmdd)) {
+            sayilan++;
+          }
+        }
+        const terminISO = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+
+        const bugun = new Date();
+        bugun.setHours(0, 0, 0, 0);
+        cur.setHours(0, 0, 0, 0);
+        let kalan = 0;
+        let ptr = new Date(bugun);
+        if (cur >= bugun) {
+          while (ptr < cur) {
+            ptr.setDate(ptr.getDate() + 1);
+            const g = ptr.getDay();
+            const md = String(ptr.getMonth() + 1).padStart(2, "0") + "-" + String(ptr.getDate()).padStart(2, "0");
+            if (g !== 0 && !SABIT_TATILLER.includes(md)) kalan++;
+          }
+        } else {
+          while (ptr > cur) {
+            ptr.setDate(ptr.getDate() - 1);
+            const g = ptr.getDay();
+            const md = String(ptr.getMonth() + 1).padStart(2, "0") + "-" + String(ptr.getDate()).padStart(2, "0");
+            if (g !== 0 && !SABIT_TATILLER.includes(md)) kalan--;
+          }
+        }
+        return { tarihISO: terminISO, kalanIsGunu: kalan };
+      }
+
+      async function kayitlariYukle() {
+        if (USE_SERVER_API) {
+          const resp = await fetch(API_URL, { credentials: "same-origin" });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            throw new Error(json.hata || "Sunucu kayıtları alınamadı.");
+          }
+          kayitCache = json.veri || [];
+        } else {
+          try {
+            const ham = localStorage.getItem(STORAGE_KEY);
+            kayitCache = ham ? JSON.parse(ham) : [];
+          } catch (e) {
+            kayitCache = [];
+          }
+        }
+        renderTablo();
+      }
+
+      async function kayitSakla(yeniKayit) {
+        if (USE_SERVER_API) {
+          const resp = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify(yeniKayit)
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            throw new Error(json.hata || "Kayıt sunucuya yazılamadı.");
+          }
+        } else {
+          const idx = kayitCache.findIndex((x) => String(x.id) === String(yeniKayit.id));
+          if (idx >= 0) kayitCache[idx] = yeniKayit;
+          else kayitCache.unshift(yeniKayit);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitCache));
+        }
+        await kayitlariYukle();
+      }
+
+      async function kayitSil(id) {
+        if (USE_SERVER_API) {
+          const resp = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            credentials: "same-origin"
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            throw new Error(json.hata || "Kayıt silinemedi.");
+          }
+        } else {
+          kayitCache = kayitCache.filter((x) => String(x.id) !== String(id));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitCache));
+        }
+        await kayitlariYukle();
+      }
+
+      function renderCihazBolumu(cihazTuru, savedDetails = {}, savedAccessories = []) {
+        cihazTuruInput.value = cihazTuru;
+        document.querySelectorAll(".device-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.device === cihazTuru);
+        });
+
+        const cfg = DEVICE_CONFIG[cihazTuru] || DEVICE_CONFIG["Laptop"];
+
+        cihazOzelAlani.innerHTML = cfg.fields.map((f) => `
+          <div class="field">
+            <label for="${esc(f.id)}">${esc(f.label)}</label>
+            <input type="text" id="${esc(f.id)}" value="${esc(savedDetails[f.id] || "")}" placeholder="${esc(f.placeholder)}" />
+          </div>
+        `).join("");
+
+        aksesuarAlani.innerHTML = cfg.accessories.map((acc) => {
+          const checked = savedAccessories.includes(acc) ? "checked" : "";
+          return `
+            <label class="check-item">
+              <input type="checkbox" class="acc-checkbox" value="${esc(acc)}" ${checked} />
+              <span>${esc(acc)}</span>
+            </label>
+          `;
+        }).join("");
+      }
+
+      function parcaSatiriEkle(item = {}) {
+        const tr = document.createElement("tr");
+        const tur = item.tur || "Orijinal Parça";
+        tr.innerHTML = `
+          <td><input type="text" class="p-ad" value="${esc(item.ad || "")}" placeholder="Örn: 512GB NVMe SSD / Termal Bakım" /></td>
+          <td>
+            <select class="p-tur">
+              <option value="İşçilik / Tamir" ${tur === "İşçilik / Tamir" ? "selected" : ""}>İşçilik / Tamir</option>
+              <option value="Orijinal Parça" ${tur === "Orijinal Parça" ? "selected" : ""}>Orijinal Parça</option>
+              <option value="Eşdeğer Parça" ${tur === "Eşdeğer Parça" ? "selected" : ""}>Eşdeğer (Muadil) Parça</option>
+              <option value="Yenilenmiş Parça" ${tur === "Yenilenmiş Parça" ? "selected" : ""}>Yenilenmiş / Çıkma Parça</option>
+            </select>
+          </td>
+          <td><input type="text" class="p-kod" value="${esc(item.kod || "")}" placeholder="S/N veya Kod" /></td>
+          <td><input type="number" min="0" class="p-garanti" value="${esc(item.garanti != null ? item.garanti : 6)}" /></td>
+          <td><input type="number" min="1" class="p-adet" value="${esc(item.adet != null ? item.adet : 1)}" /></td>
+          <td><input type="number" min="0" step="0.01" class="p-fiyat" value="${esc(item.fiyat != null ? item.fiyat : 0)}" /></td>
+          <td><button type="button" class="btn btn-danger btn-sm p-sil">Sil</button></td>
+        `;
+        tr.querySelector(".p-sil").addEventListener("click", () => {
+          tr.remove();
+          hesaplaToplamlar();
+        });
+        tr.querySelectorAll("input, select").forEach((el) => {
+          el.addEventListener("input", hesaplaToplamlar);
+          el.addEventListener("change", hesaplaToplamlar);
+        });
+        parcaListesiBody.appendChild(tr);
+        hesaplaToplamlar();
+      }
+
+      function okuParcaKalemleri() {
+        const rows = [];
+        parcaListesiBody.querySelectorAll("tr").forEach((tr) => {
+          const ad = tr.querySelector(".p-ad").value.trim();
+          const tur = tr.querySelector(".p-tur").value;
+          const kod = tr.querySelector(".p-kod").value.trim();
+          const garanti = Number(tr.querySelector(".p-garanti").value) || 0;
+          const adet = Math.max(1, Number(tr.querySelector(".p-adet").value) || 1);
+          const fiyat = Math.max(0, Number(tr.querySelector(".p-fiyat").value) || 0);
+          if (ad || fiyat > 0) {
+            rows.push({ ad, tur, kod, garanti, adet, fiyat });
+          }
+        });
+        return rows;
+      }
+
+      function hesaplaToplamlar() {
+        let parca = 0;
+        let iscilik = 0;
+        parcaListesiBody.querySelectorAll("tr").forEach((tr) => {
+          const tur = tr.querySelector(".p-tur").value;
+          const adet = Math.max(1, Number(tr.querySelector(".p-adet").value) || 1);
+          const fiyat = Math.max(0, Number(tr.querySelector(".p-fiyat").value) || 0);
+          const tutar = adet * fiyat;
+          if (tur === "İşçilik / Tamir") iscilik += tutar;
+          else parca += tutar;
+        });
+        document.getElementById("parcaToplamSpan").textContent = formatPara(parca);
+        document.getElementById("iscilikToplamSpan").textContent = formatPara(iscilik);
+        document.getElementById("genelToplamSpan").textContent = formatPara(parca + iscilik);
+        return { parca, iscilik, genel: parca + iscilik };
+      }
+
+      function guncelleSlaEtiketi() {
+        const bilgi = hesaplaAzamiTermin(kayitTarihiInput.value, 20);
+        const etiket = document.getElementById("slaBilgiEtiketi");
+        if (!bilgi.tarihISO) {
+          etiket.textContent = "Azami Süre: 20 İş Günü";
+          return;
+        }
+        etiket.textContent = `Son Gün (20 İş Günü): ${bilgi.tarihISO} (${bilgi.kalanIsGunu} iş günü)`;
+        etiket.className = "badge " + (bilgi.kalanIsGunu < 0 ? "badge-danger" : bilgi.kalanIsGunu <= 4 ? "badge-warn" : "badge-info");
+      }
+
+      function formuSifirla() {
+        form.reset();
+        editingIdInput.value = "";
+        document.getElementById("formBaslik").textContent = "Yeni Servis Kabul ve Onarım Kaydı";
+        document.getElementById("kaydetBtn").textContent = "Kaydı Kaydet";
+        fisNoInput.value = yeniFisNoUret(kayitCache);
+        kayitTarihiInput.value = bugunISO();
+        renderCihazBolumu("Laptop", {}, []);
+        parcaListesiBody.innerHTML = "";
+        parcaSatiriEkle({ ad: "Arıza Tespit ve Genel Bakım", tur: "İşçilik / Tamir", garanti: 3, adet: 1, fiyat: 0 });
+        guncelleSlaEtiketi();
+        hesaplaToplamlar();
+      }
+
+      function formdanKayitOlustur() {
+        const aksesuarlar = Array.from(document.querySelectorAll(".acc-checkbox:checked")).map((c) => c.value);
+        const ozelDetay = {};
+        cihazOzelAlani.querySelectorAll("input").forEach((inp) => {
+          ozelDetay[inp.id] = inp.value.trim();
+        });
+        const kalemler = okuParcaKalemleri();
+        const toplamlar = hesaplaToplamlar();
+        const mevcutId = editingIdInput.value;
+
+        return {
+          id: mevcutId || ("rec_" + Date.now() + "_" + Math.floor(Math.random() * 1000)),
+          fisNo: fisNoInput.value.trim(),
+          kayitTarihi: kayitTarihiInput.value,
+          durum: document.getElementById("durum").value,
+          servisTipi: document.getElementById("servisTipi").value,
+          garantiDurumu: document.getElementById("garantiDurumu").value,
+          cihazTuru: cihazTuruInput.value,
+          marka: document.getElementById("marka").value.trim(),
+          model: document.getElementById("model").value.trim(),
+          seriNo: document.getElementById("seriNo").value.trim(),
+          ozelDetay,
+          aksesuarlar,
+          digerAksesuar: document.getElementById("digerAksesuar").value.trim(),
+          fizikselDurum: document.getElementById("fizikselDurum").value.trim(),
+          teslimEdenAd: document.getElementById("teslimEdenAd").value.trim(),
+          teslimEdenTel: document.getElementById("teslimEdenTel").value.trim(),
+          teslimEdenEposta: document.getElementById("teslimEdenEposta").value.trim(),
+          teslimEdenAdres: document.getElementById("teslimEdenAdres").value.trim(),
+          teslimAlan: document.getElementById("teslimAlan").value.trim(),
+          sorumluTeknisyen: document.getElementById("sorumluTeknisyen").value.trim(),
+          sikayetTalep: document.getElementById("sikayetTalep").value.trim(),
+          yapilanIslemNotu: document.getElementById("yapilanIslemNotu").value.trim(),
+          parcaKalemleri: kalemler,
+          toplamParca: toplamlar.parca,
+          toplamIscilik: toplamlar.iscilik,
+          toplamGenel: toplamlar.genel,
+          kvkkOnay: document.getElementById("kvkkOnay").checked,
+          dijitalFisOnay: document.getElementById("dijitalFisOnay").checked,
+          guncellemeZamani: new Date().toISOString()
+        };
+      }
+
+      function kaydiFormaYukle(rec) {
+        editingIdInput.value = rec.id;
+        document.getElementById("formBaslik").textContent = "Kaydı Düzenle: " + rec.fisNo;
+        document.getElementById("kaydetBtn").textContent = "Değişiklikleri Güncelle";
+        fisNoInput.value = rec.fisNo;
+        kayitTarihiInput.value = rec.kayitTarihi;
+        document.getElementById("durum").value = rec.durum;
+        document.getElementById("servisTipi").value = rec.servisTipi;
+        document.getElementById("garantiDurumu").value = rec.garantiDurumu;
+
+        renderCihazBolumu(rec.cihazTuru, rec.ozelDetay || {}, rec.aksesuarlar || []);
+
+        document.getElementById("marka").value = rec.marka || "";
+        document.getElementById("model").value = rec.model || "";
+        document.getElementById("seriNo").value = rec.seriNo || "";
+        document.getElementById("digerAksesuar").value = rec.digerAksesuar || "";
+        document.getElementById("fizikselDurum").value = rec.fizikselDurum || "";
+        document.getElementById("teslimEdenAd").value = rec.teslimEdenAd || "";
+        document.getElementById("teslimEdenTel").value = rec.teslimEdenTel || "";
+        document.getElementById("teslimEdenEposta").value = rec.teslimEdenEposta || "";
+        document.getElementById("teslimEdenAdres").value = rec.teslimEdenAdres || "";
+        document.getElementById("teslimAlan").value = rec.teslimAlan || "";
+        document.getElementById("sorumluTeknisyen").value = rec.sorumluTeknisyen || "";
+        document.getElementById("sikayetTalep").value = rec.sikayetTalep || "";
+        document.getElementById("yapilanIslemNotu").value = rec.yapilanIslemNotu || "";
+        document.getElementById("kvkkOnay").checked = Boolean(rec.kvkkOnay);
+        document.getElementById("dijitalFisOnay").checked = Boolean(rec.dijitalFisOnay);
+
+        parcaListesiBody.innerHTML = "";
+        if (rec.parcaKalemleri && rec.parcaKalemleri.length) {
+          rec.parcaKalemleri.forEach((k) => parcaSatiriEkle(k));
+        } else {
+          parcaSatiriEkle();
+        }
+        guncelleSlaEtiketi();
+        hesaplaToplamlar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderTablo() {
+        const tumu = kayitCache;
+        const q = document.getElementById("kayitAra").value.trim().toLocaleLowerCase("tr-TR");
+        const cihazFiltre = document.getElementById("filtreCihaz").value;
+        const durumFiltre = document.getElementById("filtreDurum").value;
+
+        const suzulmus = tumu.filter((r) => {
+          if (cihazFiltre && r.cihazTuru !== cihazFiltre) return false;
+          if (durumFiltre && r.durum !== durumFiltre) return false;
+          if (q) {
+            const metin = [
+              r.fisNo, r.marka, r.model, r.seriNo,
+              r.teslimEdenAd, r.teslimEdenTel, r.teslimAlan, r.sorumluTeknisyen
+            ].join(" ").toLocaleLowerCase("tr-TR");
+            if (!metin.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("toplamKayitSayisi").textContent = `${suzulmus.length} / ${tumu.length} Kayıt`;
+
+        if (!suzulmus.length) {
+          kayitTabloBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">Eşleşen servis kaydı bulunamadı.</td></tr>`;
+          return;
+        }
+
+        kayitTabloBody.innerHTML = suzulmus.map((r) => {
+          const sla = hesaplaAzamiTermin(r.kayitTarihi, 20);
+          const teslimEdildi = r.durum === "Teslim Edildi";
+          const durumBadge = teslimEdildi
+            ? "badge-ok"
+            : sla.kalanIsGunu < 0
+              ? "badge-danger"
+              : r.durum === "Teslime Hazır"
+                ? "badge-ok"
+                : "badge-warn";
+          const terminMetni = teslimEdildi
+            ? "Kapatıldı"
+            : sla.kalanIsGunu < 0
+              ? `${Math.abs(sla.kalanIsGunu)} gün gecikti`
+              : `${sla.kalanIsGunu} iş günü kaldı`;
+
+          return `
+            <tr>
+              <td>
+                <strong>${esc(r.fisNo)}</strong><br />
+                <span style="color:#64748b; font-size:0.77rem;">${esc(r.kayitTarihi)}</span>
+              </td>
+              <td>
+                <strong>${esc(r.cihazTuru)}</strong> — ${esc(r.marka)} ${esc(r.model)}<br />
+                <span style="color:#64748b; font-size:0.77rem;">S/N: ${esc(r.seriNo)}</span>
+              </td>
+              <td>
+                ${esc(r.teslimEdenAd)} (${esc(r.teslimEdenTel)})<br />
+                <span style="color:#0f4c81; font-size:0.77rem;">Sorumlu: ${esc(r.sorumluTeknisyen)}</span>
+              </td>
+              <td>
+                <span class="badge ${durumBadge}">${esc(r.durum)}</span><br />
+                <span style="color:#64748b; font-size:0.75rem;">${esc(terminMetni)}</span>
+              </td>
+              <td><strong>${esc(formatPara(r.toplamGenel))}</strong></td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-sm btn-duzenle" data-id="${esc(r.id)}">Düzenle</button>
+                <button type="button" class="btn btn-danger btn-sm btn-sil" data-id="${esc(r.id)}" style="margin-top:4px;">Sil</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        kayitTabloBody.querySelectorAll(".btn-duzenle").forEach((b) => {
+          b.addEventListener("click", () => {
+            const kayit = kayitCache.find((x) => String(x.id) === String(b.dataset.id));
+            if (kayit) kaydiFormaYukle(kayit);
+          });
+        });
+
+        kayitTabloBody.querySelectorAll(".btn-sil").forEach((b) => {
+          b.addEventListener("click", async () => {
+            if (!confirm("Bu servis kaydını kalıcı olarak silmek istediğinize emin misiniz?")) return;
+            try {
+              await kayitSil(b.dataset.id);
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        });
+      }
+
+      function yazdirFisi(mod) {
+        const r = formdanKayitOlustur();
+        if (!r.marka || !r.teslimEdenAd) {
+          alert("Fiş yazdırmadan önce en azından marka, model ve teslim eden bilgilerini doldurunuz.");
+          return;
+        }
+        document.body.classList.remove("mode-a4", "mode-80mm");
+        document.body.classList.add(mod === "80mm" ? "mode-80mm" : "mode-a4");
+
+        const aksesuarMetin = [...r.aksesuarlar, r.digerAksesuar].filter(Boolean).join(", ") || "Belirtilmedi";
+        const ozelMetin = Object.values(r.ozelDetay || {}).filter(Boolean).join(" | ") || "-";
+        const sla = hesaplaAzamiTermin(r.kayitTarihi, 20);
+        const ikameMetni = r.servisTipi === "Yetkili Servis" && r.garantiDurumu === "Garanti İçi"
+          ? "Garanti kapsamındaki arızanın 10 iş günü içinde giderilememesi halinde benzer özellikte geçici ürün (ikame mal) sağlanır."
+          : "Özel servis kapsamında işlem yapılmaktadır; garanti dışı onarımlarda müşteri onayı olmadan ek işlem uygulanmaz.";
+
+        const kalemSatirlari = r.parcaKalemleri.map((k) => `
+          <tr>
+            <td>${esc(k.ad)} (${esc(k.tur)})</td>
+            <td>${esc(k.kod || "-")}</td>
+            <td>${esc(k.garanti)} Ay</td>
+            <td>${esc(k.adet)}</td>
+            <td style="text-align:right;">${esc(formatPara(k.adet * k.fiyat))}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5">Henüz parça veya işçilik kalemi girilmedi.</td></tr>`;
+
+        const sheet = document.getElementById("printSheet");
+        sheet.innerHTML = `
+          <div class="print-header">
+            <div>
+              <h3 style="margin:0; font-size:14px;">BİLGİSAYAR TEKNİK SERVİS TESLİM VE İŞLEM FİŞİ</h3>
+              <div style="font-size:10px; margin-top:2px;">İşletme Unvanı / Tel / Adres (Kurulumda Sabitlenir) — ${esc(r.servisTipi)}</div>
+              <div style="font-size:10px;">Fiş No: <strong>${esc(r.fisNo)}</strong> | Tarih: <strong>${esc(r.kayitTarihi)}</strong> | Durum: <strong>${esc(r.durum)}</strong></div>
+            </div>
+            <div style="text-align:right;">
+              <svg id="barcodeSvg"></svg>
+              <div class="thermal-only" style="font-weight:700;">${esc(r.fisNo)}</div>
+            </div>
+          </div>
+
+          <div class="print-grid">
+            <div class="print-box">
+              <h4>Cihaz ve Aksesuar Bilgileri</h4>
+              <div><strong>Tür / Marka / Model:</strong> ${esc(r.cihazTuru)} - ${esc(r.marka)} ${esc(r.model)}</div>
+              <div><strong>Seri No:</strong> ${esc(r.seriNo)} | <strong>Garanti:</strong> ${esc(r.garantiDurumu)}</div>
+              <div><strong>Teknik Detay:</strong> ${esc(ozelMetin)}</div>
+              <div><strong>Aksesuarlar:</strong> ${esc(aksesuarMetin)}</div>
+              <div><strong>Fiziksel Durum:</strong> ${esc(r.fizikselDurum || "Standart")}</div>
+            </div>
+
+            <div class="print-box">
+              <h4>Müşteri ve Sorumlu Bilgileri</h4>
+              <div><strong>Teslim Eden:</strong> ${esc(r.teslimEdenAd)}</div>
+              <div><strong>Telefon:</strong> ${esc(r.teslimEdenTel)} ${r.teslimEdenEposta ? " | " + esc(r.teslimEdenEposta) : ""}</div>
+              <div><strong>Adres / Kurum:</strong> ${esc(r.teslimEdenAdres || "-")}</div>
+              <div><strong>Teslim Alan:</strong> ${esc(r.teslimAlan)}</div>
+              <div><strong>Sorumlu Teknisyen:</strong> ${esc(r.sorumluTeknisyen)}</div>
+            </div>
+          </div>
+
+          <div class="print-box" style="margin-bottom:8px;">
+            <h4>Şikâyet ve Yapılan İşlemler</h4>
+            <div><strong>Şikâyet / Talep:</strong> ${esc(r.sikayetTalep)}</div>
+            <div style="margin-top:4px;"><strong>Teknisyen Notu / İşlem:</strong> ${esc(r.yapilanIslemNotu || "-")}</div>
+          </div>
+
+          <table class="parts-table" style="margin-bottom:8px;">
+            <thead>
+              <tr>
+                <th>Parça / İşlem (Orijinallik)</th>
+                <th>Kod / S/N</th>
+                <th>Garanti</th>
+                <th>Adet</th>
+                <th style="text-align:right;">Tutar</th>
+              </tr>
+            </thead>
+            <tbody>${kalemSatirlari}</tbody>
+          </table>
+
+          <div style="text-align:right; font-size:11px; margin-bottom:8px;">
+            Parça: <strong>${esc(formatPara(r.toplamParca))}</strong> |
+            İşçilik: <strong>${esc(formatPara(r.toplamIscilik))}</strong> |
+            Genel Toplam: <strong>${esc(formatPara(r.toplamGenel))}</strong>
+          </div>
+
+          <div style="font-size:9.5px; border:1px dashed #666; padding:5px;">
+            <strong>Yasal Bilgilendirme (6502 s. Kanun / SSHY m.11):</strong> Azami tamir süresi ürün grubuna göre yönetmelik ekindeki takvime tabidir (ek listedeki çoğu elektronik üründe Cumartesi dâhil 20 iş günü; tahmini son gün: ${esc(sla.tarihISO)}). ${esc(ikameMetni)} Cihaz içindeki verilerin yedeklenmesi müşteriye aittir. ${r.dijitalFisOnay ? "Müşteri dijital fiş gönderimini onaylamıştır." : ""}
+          </div>
+
+          <div class="sig-row">
+            <div class="sig-box">Teslim Eden / Müşteri İmza<br />(${esc(r.teslimEdenAd)})</div>
+            <div class="sig-box">Servis Yetkilisi / Teslim Alan İmza<br />(${esc(r.teslimAlan)})</div>
+          </div>
+        `;
+
+        if (typeof window.JsBarcode === "function") {
+          try {
+            window.JsBarcode("#barcodeSvg", r.fisNo, {
+              format: "CODE128",
+              width: mod === "80mm" ? 1.2 : 1.5,
+              height: mod === "80mm" ? 28 : 36,
+              displayValue: true,
+              fontSize: 10,
+              margin: 2
+            });
+          } catch (err) {
+            console.warn("Barkod oluşturulamadı:", err);
+          }
+        }
+        setTimeout(() => window.print(), 120);
+      }
+
+      function csvHucre(deger) {
+        let s = String(deger == null ? "" : deger).replace(/\r?\n/g, " ");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, "\"\"")}"`;
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const liste = kayitCache;
+        if (!liste.length) { alert("Dışa aktarılacak kayıt yok."); return; }
+        const baslik = [
+          "Fiş No", "Kayıt Tarihi", "Durum", "Servis Tipi", "Garanti",
+          "Cihaz Türü", "Marka", "Model", "Seri No", "Teknik Detay",
+          "Aksesuarlar", "Fiziksel Durum", "Teslim Eden", "Telefon",
+          "E-posta", "Teslim Alan", "Sorumlu Teknisyen", "Şikâyet",
+          "Yapılan İşlem", "Parça Kalemleri", "Parça Toplamı", "İşçilik Toplamı", "Genel Toplam"
+        ];
+        const satirlar = [baslik.map(csvHucre).join(";")];
+        liste.forEach((r) => {
+          const parcaOzet = (r.parcaKalemleri || []).map((k) => `${k.ad} [${k.tur} x${k.adet}: ${k.fiyat} TL]`).join(" | ");
+          const aksesuarOzet = [...(r.aksesuarlar || []), r.digerAksesuar].filter(Boolean).join(", ");
+          const ozelOzet = Object.values(r.ozelDetay || {}).filter(Boolean).join(" | ");
+          satirlar.push([
+            r.fisNo, r.kayitTarihi, r.durum, r.servisTipi, r.garantiDurumu,
+            r.cihazTuru, r.marka, r.model, r.seriNo, ozelOzet,
+            aksesuarOzet, r.fizikselDurum, r.teslimEdenAd, r.teslimEdenTel,
+            r.teslimEdenEposta, r.teslimAlan, r.sorumluTeknisyen, r.sikayetTalep,
+            r.yapilanIslemNotu, parcaOzet, r.toplamParca, r.toplamIscilik, r.toplamGenel
+          ].map(csvHucre).join(";"));
+        });
+        const csvIcerik = "\uFEFF" + satirlar.join("\r\n");
+        const blob = new Blob([csvIcerik], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `teknik_servis_kayitlari_${bugunISO()}.csv`;
+        link.click();
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const veri = JSON.stringify(kayitCache, null, 2);
+        const blob = new Blob([veri], { type: "application/json;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `teknik_servis_yedek_${bugunISO()}.json`;
+        link.click();
+      });
+
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importJsonFile").click();
+      });
+
+      document.getElementById("importJsonFile").addEventListener("change", (e) => {
+        const dosya = e.target.files[0];
+        if (!dosya) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed)) throw new Error("Geçersiz JSON dizisi");
+            if (USE_SERVER_API) {
+              for (const rec of parsed) {
+                await kayitSakla(rec);
+              }
+            } else {
+              kayitCache = parsed;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitCache));
+              renderTablo();
+            }
+            alert(`${parsed.length} adet servis kaydı başarıyla yüklendi.`);
+          } catch (err) {
+            alert("Yedek dosyası okunamadı: " + err.message);
+          }
+        };
+        reader.readAsText(dosya, "UTF-8");
+      });
+
+      document.querySelectorAll(".device-btn").forEach((btn) => {
+        btn.addEventListener("click", () => renderCihazBolumu(btn.dataset.device));
+      });
+
+      document.getElementById("parcaEkleBtn").addEventListener("click", () => parcaSatiriEkle());
+      document.getElementById("temizleBtn").addEventListener("click", formuSifirla);
+      document.getElementById("yazdirA4Btn").addEventListener("click", () => yazdirFisi("a4"));
+      document.getElementById("yazdir80Btn").addEventListener("click", () => yazdirFisi("80mm"));
+      kayitTarihiInput.addEventListener("change", guncelleSlaEtiketi);
+
+      ["kayitAra", "filtreCihaz", "filtreDurum"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderTablo);
+        document.getElementById(id).addEventListener("change", renderTablo);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const yeniKayit = formdanKayitOlustur();
+        try {
+          await kayitSakla(yeniKayit);
+          formuSifirla();
+          alert(`Servis kaydı (${yeniKayit.fisNo}) başarıyla kaydedildi.`);
+        } catch (err) {
+          alert("Kayıt hatası: " + err.message);
+        }
+      });
+
+      (async function baslat() {
+        try {
+          await kayitlariYukle();
+        } catch (err) {
+          console.warn(err.message);
+        }
+        formuSifirla();
+      })();
+    })();
+  </script>
+</body>
+</html>
