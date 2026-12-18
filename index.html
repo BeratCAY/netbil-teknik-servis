@@ -3407,6 +3407,22 @@
         await refreshAll();
         resetIntakeForm();
         bindEvents();
+
+        // Yıl değiştiğinde (31 Aralık -> 1 Ocak) sayfa açık kalsa bile iş emri numarasını yeni yıla göre güncelle.
+        // Numara NB-YYYY-0001 biçimindedir; her yeni yılda sıra 0001'den başlar.
+        let lastKnownYear = new Date().getFullYear();
+        const syncOrderIdYear = () => {
+          const y = new Date().getFullYear();
+          if (y === lastKnownYear) return;
+          lastKnownYear = y;
+          const nextId = generateNextOrderId();
+          document.getElementById('orderIdInput').value = nextId;
+          document.getElementById('nextOrderBadge').textContent = nextId;
+        };
+        setInterval(syncOrderIdYear, 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) syncOrderIdYear();
+        });
       }
 
       boot();
