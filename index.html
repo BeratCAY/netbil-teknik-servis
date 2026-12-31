@@ -1264,7 +1264,40 @@
       margin: 1px 0;
     }
 
-    @media print {
+    
+.workspace{display:block}
+.brand-meta{display:none}
+.brand-title{display:flex;align-items:center;gap:12px}
+#newBtn{min-height:44px;font-size:1rem}
+#summary svg{float:right;padding:8px;border-radius:12px;margin-top:6px}
+#summary{grid-template-columns:repeat(5,1fr)}
+dialog{padding:0;border:0;color:var(--text);border-radius:14px;box-shadow:0 15px 60px #08163642;overscroll-behavior:contain}
+dialog::backdrop{background:#0f172a88}
+body:has(dialog[open]){overflow:hidden}
+#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(330px,94vw);background:#0f172a;color:white;padding:20px;border-radius:0}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;margin-bottom:22px}
+#drawer .topbar-actions{display:grid;gap:12px}
+#drawer .btn{min-height:44px;justify-content:start;font-size:15px}
+#drawer .storage-pill{white-space:normal;order:5}
+#intake{width:min(760px,96vw);max-width:96vw;max-height:94dvh}
+#intake .panel{overflow:visible}
+#intake .panel-header{position:sticky;top:0;z-index:8}
+#nextOrderBadge{margin-left:auto}
+#intake input,#intake textarea,#intake select{scroll-margin:85px 0 30px;min-width:0}
+#intake .field{min-width:0}
+@media(max-width:1120px){#summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+.topbar{padding:10px}.brand-text{display:none}.brand{gap:8px}.brand-logo-img{height:26px}.topbar-inner{gap:5px}
+.container{padding:12px 10px}#summary{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+#summary .kpi-card{padding:9px}#summary svg{width:30px;height:30px;padding:6px}
+#summary .kpi-label{font-size:12px}#summary .risk{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+#summary .risk svg,#summary .risk .kpi-label{margin:0}#kpiSlaRisk{margin-left:auto}
+#intake{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0}
+#intake .panel-header{padding:10px;gap:4px}#intake .panel-body{padding:13px}
+.input,select,textarea{font-size:16px}.search-row input{min-width:0}
+#newBtn{padding:9px;font-size:14px}
+}
+@media print {
       body { background: #ffffff; margin: 0; padding: 0; }
       #appShell, .modal-backdrop, .toast { display: none !important; }
       #printContainer {
@@ -1281,6 +1314,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
+<button class="btn btn-dark" id="menuBtn" aria-label="Menüyü aç" aria-haspopup="dialog"><svg width="21" height="21" stroke="currentColor" stroke-width="2"><path d="M1 4h19M1 10h19M1 16h19"/></svg></button>
           <div class="brand-logo-wrap">
             <img id="topbarBrandLogo" class="brand-logo-img" alt="netbil BİLGİSAYAR">
           </div>
@@ -1294,14 +1328,16 @@
             </div>
           </div>
         </div>
-        <div class="topbar-actions">
+        <button class="btn btn-primary" id="newBtn" disabled>＋ Yeni İş Emri</button>
+<dialog id="drawer" aria-label="Servis menüsü"><div class="drawerHead">Servis menüsü<button class="btn btn-dark" id="hideMenu" aria-label="Menüyü kapat">✕</button></div>
+<div class="topbar-actions">
           <span id="storageStatusPill" class="storage-pill">Depolama kontrol ediliyor...</span>
           <button type="button" id="btnOpenAdmin" class="btn btn-admin btn-sm">Yönetici Paneli</button>
           <button type="button" id="btnExportCsv" class="btn btn-dark btn-sm">Excel (CSV) İndir</button>
           <button type="button" id="btnExportJson" class="btn btn-dark btn-sm">JSON Yedek Al</button>
           <button type="button" id="btnImportJsonTrigger" class="btn btn-dark btn-sm">Yedek Yükle</button>
           <input type="file" id="importJsonFile" accept=".json,application/json" class="sr-only" aria-label="JSON Yedek Dosyası Seç">
-        </div>
+        </div></dialog>
       </div>
     </header>
 
@@ -1310,35 +1346,35 @@
         Tarayıcı gizli mod veya depolama kısıtı algılandı. Veriler geçici modda tutuluyor olabilir; iş emirlerini kaybetmemek için düzenli olarak "JSON Yedek Al" butonunu kullanın.
       </div>
 
-      <section class="kpi-grid" aria-label="Servis Özet İstatistikleri">
+      <section id="summary" class="kpi-grid" aria-label="Servis Özet İstatistikleri">
         <div class="kpi-card">
-          <div class="kpi-label">Açık İş Emri</div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style="color:#2563eb;background:#2563eb12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3z M3 10h18"/></svg><div class="kpi-label">Açık İş Emri</div>
           <div class="kpi-value" id="kpiOpen">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">İncelemede / İşlemde</div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style="color:#7343c3;background:#7343c312" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 4a6 6 0 0 0-7 8L2 17l5 5 5-6a6 6 0 0 0 8-7l-4 4-5-5z"/></svg><div class="kpi-label">İncelemede / İşlemde</div>
           <div class="kpi-value" id="kpiInProgress">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Parça / Onay Bekleyen</div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style="color:#b65a05;background:#b65a0512" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><div class="kpi-label">Parça / Onay Bekleyen</div>
           <div class="kpi-value" id="kpiWaiting">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Tamamlandı (Teslime Hazır)</div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style="color:#047857;background:#04785712" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12l6 6L21 6"/></svg><div class="kpi-label">Teslime hazır</div>
           <div class="kpi-value" id="kpiReady">0</div>
         </div>
         <div class="kpi-card risk">
-          <div class="kpi-label">20 İş Günü SLA Riski (≥15 Gün)</div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style="color:#cb263b;background:#cb263b12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3L1 21h22zM12 10v4m0 3v.3"/></svg><div class="kpi-label">15+ iş günü açık</div>
           <div class="kpi-value" id="kpiSlaRisk">0</div>
         </div>
       </section>
 
       <div class="workspace">
-        <!-- Left Panel: Intake Form -->
+        <dialog id="intake" aria-labelledby="formHeading">
         <section class="panel" aria-labelledby="formHeading">
           <div class="panel-header">
-            <h2 id="formHeading" class="panel-title">Yeni İş Emri / Cihaz Kabul Formu</h2>
-            <span id="nextOrderBadge" class="badge badge-info">Otomatik No</span>
+            <h2 id="formHeading" class="panel-title">Yeni İş Emri</h2>
+            <span id="nextOrderBadge" class="badge badge-info">Otomatik No</span><button type="button" id="hideForm" class="btn btn-secondary" aria-label="Formu kapat">✕</button>
           </div>
           <div class="panel-body">
             <form id="intakeForm" novalidate>
@@ -1531,7 +1567,7 @@
           </div>
         </section>
 
-        <!-- Right Panel: Work Orders List -->
+        </dialog>
         <section class="panel" aria-labelledby="listHeading">
           <div class="panel-header">
             <h2 id="listHeading" class="panel-title">Kayıtlı İş Emirleri</h2>
@@ -2370,7 +2406,7 @@
             o.receivedBy, o.deviceType, o.deviceBrand, o.deviceModel,
             o.serialNumber, o.faultNotes, o.techDiagnosis
           ].join(' ').toLocaleLowerCase('tr-TR');
-          return haystack.includes(query);
+          return haystack.includes(query) || (/^[\d\s()+-]+$/.test(query) && query.replace(/\D/g,'').length>0 && String(o.customerPhone||'').replace(/\D/g,'').includes(query.replace(/\D/g,'')));
         });
 
         document.getElementById('orderCountBadge').textContent = `${filtered.length} / ${orders.length} Kayıt`;
@@ -2379,7 +2415,7 @@
           container.appendChild(
             el('div', { class: 'empty-state' }, [
               el('strong', { text: 'Kayıt bulunamadı.' }),
-              el('p', { text: 'Soldaki formu kullanarak ilk teknik servis iş emrini oluşturabilir veya arama filtresini temizleyebilirsiniz.' })
+              el('p', { text: 'Yeni cihaz kabulü için “Yeni İş Emri”ne basın veya arama filtrelerini temizleyin.' })
             ])
           );
           return;
@@ -3045,6 +3081,25 @@
       }
 
       function bindEvents() {
+ const byId=id=>document.getElementById(id);
+ const drawer=byId('drawer'), intake=byId('intake'), create=byId('newBtn');
+ let draft=false;
+ byId('menuBtn').onclick=()=>drawer.showModal();
+ byId('hideMenu').onclick=()=>drawer.close();
+ drawer.addEventListener('click',e=>{
+   if(e.target.closest('.topbar-actions button') || (e.target===drawer && e.clientX>=drawer.getBoundingClientRect().right)) drawer.close();
+ },true);
+ create.disabled=false;
+ byId('intakeForm').addEventListener('input',()=>draft=true);
+ byId('intakeForm').addEventListener('reset',()=>draft=false);
+ create.onclick=()=>{
+   if(!draft) byId('createdAtInput').value=toLocalInputValue();
+   intake.showModal();
+   if(!draft){intake.scrollTop=0;byId('customerPhone').focus({preventScroll:true})}
+ };
+ byId('hideForm').onclick=()=>intake.close();
+ intake.onclose=()=>{create.textContent=draft?'İş Emrine Devam':'＋ Yeni İş Emri'};
+
         document.getElementById('btnToggleFaultDropdown').addEventListener('click', () => {
           toggleCollapsibleBox('faultDropdownBox', 'btnToggleFaultDropdown');
         });
@@ -3145,7 +3200,10 @@
           };
 
           await StorageEngine.saveOrder(order);
+          byId('searchInput').value='';
+          document.querySelector('.tab-btn[data-filter="Tümü"]').click();
           await refreshAll();
+          intake.close();
           const modeToPrint = pendingPrintMode;
           pendingPrintMode = 'none';
           resetIntakeForm();
