@@ -1074,6 +1074,15 @@
       line-height: 1.38;
     }
 
+    .ref-sheet-body.ref-items-table {
+      flex-grow: 0.333333;
+      margin-top: 4px;
+    }
+
+    .ref-grow-result { border-bottom: 0; }
+    .ref-items-table > .ref-items-row,
+    .ref-items-table > .ref-items-multi { flex-grow: 1; }
+
     .ref-items-header {
       display: grid;
       grid-template-columns: 85% 15%;
@@ -2705,6 +2714,8 @@ body:has(dialog[open]){overflow:hidden}
               ])
             ]),
 
+          ]),
+          el('div', { class: 'ref-sheet-body ref-items-table' }, [
             el('div', { class: 'ref-items-header' }, [
               el('div', { text: 'AÇIKLAMA' }),
               el('div', { text: 'TUTAR' })
