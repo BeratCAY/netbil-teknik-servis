@@ -4571,7 +4571,9 @@ body:has(dialog[open]){overflow:hidden}
           function add(label) {
             if(typeof label !== 'string') return;
             const id = key(label);
-            if(id && id.startsWith(prefix) && !values.has(id)) values.set(id,label.trim());
+            const matches = id.startsWith(prefix) ||
+              (!brands && prefix.length >= 2 && id.includes(prefix));
+            if(id && matches && !values.has(id)) values.set(id,label.trim());
           }
           if(brands) Object.keys(laptopCatalog).forEach(add);
           else if(current) known.get(current)?.items.forEach(add);
@@ -4580,7 +4582,8 @@ body:has(dialog[open]){overflow:hidden}
             if(brands) add(order.deviceBrand);
             else if(current && current === key(order.deviceBrand)) add(order.deviceModel);
           }
-          return [...values.values()].sort(compare.compare);
+          return [...values.values()].sort((a,b) =>
+            Number(key(b).startsWith(prefix)) - Number(key(a).startsWith(prefix)) || compare.compare(a,b));
         }
         function attach(input, label) {
           const list = document.createElement('div');
@@ -4684,7 +4687,7 @@ body:has(dialog[open]){overflow:hidden}
           const enabled = type.value===laptop;
           if(enabled) brand.removeAttribute('list');
           else brand.setAttribute('list','brandSuggestions');
-          model.placeholder = enabled ? 'Model yazın veya listeden seçin' : originalHint;
+          model.placeholder = enabled ? 'Model veya ürün kodu yazın' : originalHint;
           brands.configure(enabled); models.configure(enabled);
         }
         brand.addEventListener('input',()=>{
